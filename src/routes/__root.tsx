@@ -83,10 +83,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "AQUA — น้ำดื่มบริสุทธิ์จากแหล่งน้ำธรรมชาติ" },
       {
         property: "og:description",
-        content: "สะอาด ใส บริสุทธิ์ — ดื่มดีทุกวัน เพื่อสุขภาพที่ดีของคุณ",
+        content: "AQUA น้ำดื่มพรีเมียมจากแหล่งน้ำแร่ธรรมชาติชั้นหินลึก สะอาด ใส บริสุทธิ์ สมดุล pH เพื่อสุขภาพที่ดีทุกวัน",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "AQUA — น้ำดื่มบริสุทธิ์จากแหล่งน้ำธรรมชาติ" },
+      { name: "twitter:description", content: "AQUA น้ำดื่มพรีเมียมจากแหล่งน้ำแร่ธรรมชาติชั้นหินลึก สะอาด ใส บริสุทธิ์ สมดุล pH เพื่อสุขภาพที่ดีทุกวัน" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/wpq3vEFJ8EUUSsA440vlJHKIG493/social-images/social-1783786474545-72787a29-7f68-4e13-b438-47893109b321.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/wpq3vEFJ8EUUSsA440vlJHKIG493/social-images/social-1783786474545-72787a29-7f68-4e13-b438-47893109b321.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
