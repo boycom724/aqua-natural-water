@@ -1,46 +1,28 @@
-# แผนสร้างเว็บไซต์น้ำดื่มพรีเมียม
+# แผนเปลี่ยนภาพ droplet-macro.jpg
 
-เว็บไซต์ landing page ภาษาไทยสำหรับแบรนด์น้ำดื่ม สไตล์ editorial luxury ระดับ Awwwards — โทนขาว-ฟ้าน้ำแข็ง, typography ใหญ่, whitespace เยอะ, ภาพขวดน้ำเป็นพระเอก, animation นุ่มนวลแบบ cinematic
+## เป้าหมาย
+แทนที่ภาพหยดน้ำ/n้ำตกกระทบเดิมใน `src/assets/droplet-macro.jpg` ด้วยภาพใหม่ที่สมจริงกว่า — เน้นน้ำตกกระทบพื้นผิว (crown splash) บนพื้นหลังมืด เพื่อให้เห็นความโปร่งแสงของน้ำชัดเจน
 
-## Sections (single-page, scroll-driven)
+## ขั้นตอน
 
-1. **Nav** — โลโก้ซ้าย, เมนูกลาง (ผลิตภัณฑ์ / คุณภาพ / เรื่องราว / ติดต่อ), CTA "สั่งซื้อ" ขวา; โปร่งใส blur เมื่อ scroll
-2. **Hero** — full-viewport, headline ไทยตัวใหญ่ "น้ำดื่ม / สะอาด ใส บริสุทธิ์", ขวดน้ำ hero shot ลอยกลาง, subtle parallax + fade-in, badge "100% Natural"
-3. **Philosophy** — คำโปรยสั้น editorial-style, ตัวอักษร serif/display ผสม sans ไทย
-4. **Quality pillars** — 4 การ์ด (สะอาดได้มาตรฐาน / ปลอดภัย / แหล่งน้ำธรรมชาติ / สมดุล pH) พร้อม icon เส้นบาง
-5. **Source story** — split layout: ภาพภูเขา/ต้นน้ำ + เนื้อหาเรื่องแหล่งน้ำจากชั้นหินลึก
-6. **Product showcase** — ขวดน้ำหลายขนาด (330/600/1500 ml) การ์ดพรีเมียม
-7. **Numbers** — สถิติใหญ่ (pH 7.4, TDS, ปีที่ก่อตั้ง ฯลฯ) typography-first
-8. **Testimonials** — คำรับรองสั้น 2-3 quote
-9. **CTA band** — "ดื่มดี...ทุกวัน เพื่อสุขภาพที่ดีของคุณ" + ปุ่มสั่งซื้อ
-10. **Footer** — minimal, ข้อมูลติดต่อ + social
+1. **สร้างภาพใหม่**
+   - ใช้ `imagegen--generate_image` สร้างภาพน้ำตกกระทบพื้นผิวสไตล์ premium product photography
+   - Prompt เน้น: น้ำใส โปร่งแสง ละอองน้ำละเอียด แสงสะท้อนบนผิวน้ำ พื้นหลังมืดสม่ำเสมอ (near-black หรือ deep navy)
+   - ขนาดสี่เหลี่ยมตั้ง (portrait) เพราะ inset ใน Source.tsx ใช้ ratio ประมาณ 4:5
 
-## Design system
+2. **แทนที่ asset เดิม**
+   - เขียนไฟล์ทับ `src/assets/droplet-macro.jpg`
+   - ไม่ต้องเปลี่ยนชื่อ import เพื่อให้ `Source.tsx` ทำงานต่อได้ทันที
 
-- **สี:** พื้นขาว off-white `#fafbfc`, ฟ้าน้ำแข็ง `#e8f0f8` → `#6ba3c8`, primary น้ำเงินเข้ม `#0c2340`, accent `#2e6b8a` (Arctic Frost palette)
-- **Typography:** heading `Instrument Serif` (EN) + `IBM Plex Sans Thai` weight 600 สำหรับไทย; body `IBM Plex Sans Thai` 400. โหลดผ่าน `<link>` ใน `__root.tsx`
-- **Motion:** fade + slight translate on scroll (Motion for React), parallax เบา ๆ บน hero, hover scale บนการ์ด
-- **Spacing:** generous — section padding `py-32`, container max-w 1280
+3. **ปรับ inset ให้เข้ากับพื้นหลังมืด**
+   - ตรวจสอบ `Source.tsx` ว่า wrapper ของ inset มี shadow/rounded ที่เหมาะสมกับภาพมืดหรือไม่
+   - ถำจำเป็น ปรับ border-radius หรือ shadow ให้ภาพใหม่ลอยเด่นขึ้นบน section สีอ่อน
 
-## Assets
+4. **ตรวจสอบผลลัพธ์**
+   - ดู preview ในส่วน Source section
+   - ยืนยันว่าภาพใหม่สมจริง น้ำดูโปร่งแสง และ blend เข้ากับ layout
 
-- Hero: generate ภาพขวดน้ำใสบนพื้นหลังภูเขา/น้ำสาด (premium product photography)
-- Source: ภาพภูเขาน้ำแข็ง/ต้นน้ำ cinematic
-- Product: ภาพขวด 3 ขนาดพื้นหลังโปร่ง
-- ไม่ใช้ภาพอ้างอิงที่ user upload โดยตรง (เป็น reference)
-
-## Technical
-
-- แก้ `src/routes/index.tsx` เป็นหน้าจริง แบ่งเป็น component ย่อยใน `src/components/landing/`
-- อัปเดต `head()` ใน root: title "น้ำดื่ม — สะอาด ใส บริสุทธิ์" + description ภาษาไทย + og tags
-- ใส่ tokens ใน `src/styles.css` (@theme), map สี Arctic Frost
-- ติดตั้ง `motion` สำหรับ animation
-- lang="th" ใน `<html>`
-
-## Out of scope (รอบนี้)
-
-- ระบบตะกร้า/ชำระเงินจริง (ปุ่มสั่งซื้อ scroll ไป CTA/ลิงก์ mailto)
-- CMS / backend
-- multi-language
-
-ถ้าอยากเพิ่มระบบสั่งซื้อจริง (Shopify) หรือหลายภาษา บอกได้หลัง approve แผนนี้ครับ   
+## สิ่งที่ไม่ทำในแผนนี้
+- ไม่เปลี่ยนเนื้อหาหรือโครงสร้าง Source section
+- ไม่เปลี่ยนภาพอื่น (hero-bottle, source-mountain, products-lineup)
+- ไม่เพิ่ม animation หรือ interaction ใหม่

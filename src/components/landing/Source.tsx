@@ -24,13 +24,13 @@ export function Source() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="absolute -bottom-12 -right-6 hidden md:block h-40 w-32 overflow-hidden rounded-sm shadow-soft">
+            <div className="absolute -bottom-12 -right-6 hidden md:block h-44 w-36 overflow-hidden rounded-sm shadow-editorial ring-1 ring-white/10">
               <img
                 src={dropletImg}
                 alt=""
                 loading="lazy"
-                width={1400}
-                height={1600}
+                width={1024}
+                height={1280}
                 className="h-full w-full object-cover"
               />
             </div>
