@@ -52,13 +52,34 @@ export function Hero() {
           เพื่อทุกจิบที่คุณดื่ม
         </motion.p>
 
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.55 }}
+          className="mt-8 flex flex-wrap items-center justify-center gap-3"
+        >
+          <a
+            href="#products"
+            className="group inline-flex items-center gap-3 rounded-full bg-foreground px-7 py-3.5 text-[11px] tracking-[0.18em] text-background transition-colors hover:bg-primary"
+          >
+            เลือกผลิตภัณฑ์
+            <span className="transition-transform group-hover:translate-x-1">→</span>
+          </a>
+          <a
+            href="#process"
+            className="inline-flex items-center rounded-full border border-foreground/25 bg-background/40 px-7 py-3.5 text-[11px] tracking-[0.18em] text-foreground backdrop-blur-sm transition-colors hover:border-foreground"
+          >
+            สำรวจความบริสุทธิ์
+          </a>
+        </motion.div>
+
         {/* floating bottle */}
         <motion.div
           style={{ y, opacity }}
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mt-12 aspect-[9/16] w-[240px] md:w-[320px]"
+          className="relative mt-10 aspect-[9/16] w-[220px] md:w-[300px]"
         >
           <img
             src={heroBottle}
