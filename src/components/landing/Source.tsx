@@ -24,7 +24,7 @@ export function Source() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="absolute -bottom-12 -right-6 hidden md:block h-44 w-36 overflow-hidden rounded-sm shadow-editorial ring-1 ring-white/10">
+            <div className="absolute -bottom-12 -right-6 hidden md:block h-44 w-36 overflow-hidden rounded-sm shadow-soft">
               <img
                 src={dropletImg}
                 alt=""
