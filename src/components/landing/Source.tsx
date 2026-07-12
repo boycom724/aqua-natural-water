@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import sourceImg from "@/assets/source-mountain.jpg";
-import dropletImg from "@/assets/droplet-macro.jpg";
+import dropletImg from "@/assets/droplet-macro.png";
 
 export function Source() {
   return (
