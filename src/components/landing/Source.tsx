@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import sourceImg from "@/assets/source-mountain.jpg";
-import dropletImg from "@/assets/droplet-macro.jpg";
+import dropletImg from "@/assets/droplet-macro.png";
 
 export function Source() {
   return (
@@ -24,14 +24,14 @@ export function Source() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="absolute -bottom-12 -right-6 hidden md:block h-44 w-36 overflow-hidden rounded-sm shadow-editorial ring-1 ring-white/10">
+            <div className="absolute -bottom-14 -right-8 hidden md:block h-52 w-40 overflow-hidden rounded-sm">
               <img
                 src={dropletImg}
                 alt=""
                 loading="lazy"
                 width={1024}
                 height={1280}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover drop-shadow-xl"
               />
             </div>
           </motion.div>
