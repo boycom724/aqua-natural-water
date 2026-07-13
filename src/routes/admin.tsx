@@ -1,0 +1,85 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useEffect, useState, type FormEvent } from 'react';
+import { api, backendReady, hasSession, isAdmin, signIn, signOut, signUp, uploadImage, type Order, type Product, type SiteContent } from '@/lib/backend';
+import { Box, FileText, LogOut, Package, Pencil, Plus, Save, ShoppingBag, Trash2, Upload } from 'lucide-react';
+
+export const Route = createFileRoute('/admin')({ component: AdminPage });
+type Tab = 'overview' | 'content' | 'products' | 'orders';
+
+function AdminPage() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [tab, setTab] = useState<Tab>('overview');
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [content, setContent] = useState<SiteContent[]>([]);
+  const [message, setMessage] = useState('');
+
+  async function load() {
+    try { const [p, o, c] = await Promise.all([api.products(), api.orders(), api.content()]); setProducts(p); setOrders(o); setContent(c); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'โหลดข้อมูลไม่สำเร็จ'); }
+  }
+  useEffect(() => { if (hasSession()) void isAdmin().then((allowed) => { setLoggedIn(allowed); if (allowed) void load(); else signOut(); }).catch(() => signOut()); }, []);
+
+  if (!backendReady) return <SetupRequired />;
+  if (!loggedIn) return <Login onSuccess={() => { setLoggedIn(true); void load(); }} />;
+
+  const newOrders = orders.filter((order) => order.status === 'new').length;
+  return <div className="min-h-screen bg-muted/60 text-foreground">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 md:px-8">
+        <div><p className="font-display text-2xl">AQUA<span className="text-primary">.</span></p><p className="text-[10px] tracking-[0.2em] text-muted-foreground">ADMIN CONSOLE</p></div>
+        <div className="flex items-center gap-3"><Link to="/" className="rounded-full border border-border px-4 py-2 text-xs">ดูเว็บไซต์</Link><button onClick={() => { signOut(); setLoggedIn(false); }} aria-label="ออกจากระบบ" className="rounded-full border border-border p-2.5"><LogOut className="h-4 w-4" /></button></div>
+      </div>
+    </header>
+    <div className="mx-auto grid max-w-[1500px] md:grid-cols-[230px_1fr]">
+      <aside className="border-b border-border bg-background p-4 md:min-h-[calc(100vh-77px)] md:border-b-0 md:border-r md:p-6">
+        <nav className="flex gap-2 overflow-x-auto md:flex-col">{([
+          ['overview','ภาพรวม',Box],['content','เนื้อหาเว็บไซต์',FileText],['products','สินค้า',Package],['orders','คำสั่งซื้อ',ShoppingBag],
+        ] as const).map(([id,label,Icon]) => <button key={id} onClick={() => setTab(id)} className={`flex shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-left text-sm ${tab === id ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted'}`}><Icon className="h-4 w-4" />{label}{id === 'orders' && newOrders > 0 && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">{newOrders}</span>}</button>)}</nav>
+      </aside>
+      <main className="p-5 md:p-10">
+        {message && <div className="mb-5 rounded-lg bg-accent px-4 py-3 text-sm">{message}<button className="float-right" onClick={() => setMessage('')}>×</button></div>}
+        {tab === 'overview' && <Overview products={products} orders={orders} />}
+        {tab === 'content' && <ContentManager items={content} onChange={setContent} onMessage={setMessage} />}
+        {tab === 'products' && <ProductManager items={products} onChange={setProducts} onMessage={setMessage} />}
+        {tab === 'orders' && <OrderManager items={orders} onChange={setOrders} onMessage={setMessage} />}
+      </main>
+    </div>
+  </div>;
+}
+
+function SetupRequired() { return <div className="flex min-h-screen items-center justify-center bg-deep px-6 text-primary-foreground"><div className="max-w-xl rounded-2xl border border-white/15 bg-white/5 p-8 md:p-12"><p className="text-xs tracking-[0.25em] text-mist">SETUP REQUIRED</p><h1 className="mt-4 font-display text-4xl">ระบบหลังบ้านพร้อมเชื่อมต่อ</h1><p className="mt-5 leading-7 text-white/65">กรุณาเปิด Lovable Cloud แล้วกำหนด VITE_SUPABASE_URL และ VITE_SUPABASE_PUBLISHABLE_KEY จากนั้นรัน migration ที่อยู่ในโฟลเดอร์ supabase/migrations</p><Link to="/" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm text-deep">กลับหน้าเว็บไซต์</Link></div></div>; }
+
+function Login({ onSuccess }: { onSuccess: () => void }) {
+  const [register, setRegister] = useState(false); const [error,setError]=useState('');
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const data=new FormData(event.currentTarget); try { if(register){ await signUp(String(data.get('email')),String(data.get('password')),String(data.get('name'))); setError('สมัครแล้ว กรุณาตรวจอีเมล จากนั้นกำหนด is_admin = true ในตาราง profiles'); setRegister(false); } else { await signIn(String(data.get('email')),String(data.get('password'))); if (!(await isAdmin())) { signOut(); throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแล'); } onSuccess(); } } catch(e){ setError(e instanceof Error?e.message:'เกิดข้อผิดพลาด'); } }
+  return <div className="grid min-h-screen bg-background lg:grid-cols-2"><div className="hidden bg-deep p-16 text-primary-foreground lg:flex lg:flex-col lg:justify-between"><p className="font-display text-3xl">AQUA.</p><div><p className="text-xs tracking-[0.25em] text-mist">ADMINISTRATION</p><h1 className="mt-5 font-display text-6xl leading-none">บริหารทุกส่วน<br /><span className="italic text-mist">ในที่เดียว</span></h1></div><p className="text-xs text-white/45">Secure content & commerce management</p></div><div className="flex items-center justify-center p-6"><form onSubmit={submit} className="w-full max-w-md"><p className="text-xs tracking-[0.25em] text-primary">{register?'FIRST ADMIN':'WELCOME BACK'}</p><h2 className="mt-3 font-display text-4xl">{register?'สร้างบัญชีผู้ดูแล':'เข้าสู่ระบบหลังบ้าน'}</h2>{error&&<p className="mt-5 rounded-lg bg-accent p-3 text-sm">{error}</p>}{register&&<label className="mt-7 block text-sm">ชื่อ<input name="name" required className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" /></label>}<label className="mt-6 block text-sm">อีเมล<input name="email" type="email" required className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" /></label><label className="mt-5 block text-sm">รหัสผ่าน<input name="password" type="password" minLength={8} required className="mt-2 w-full rounded-lg border border-border bg-background px-4 py-3" /></label><button className="mt-7 w-full rounded-full bg-foreground px-6 py-3.5 text-sm text-background">{register?'สร้างบัญชี':'เข้าสู่ระบบ'}</button><button type="button" onClick={()=>setRegister(!register)} className="mt-5 w-full text-sm text-muted-foreground">{register?'มีบัญชีแล้ว — เข้าสู่ระบบ':'ตั้งค่าครั้งแรก — สร้างผู้ดูแล'}</button></form></div></div>;
+}
+
+function Overview({ products, orders }: { products: Product[]; orders: Order[] }) { const revenue=orders.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+Number(o.total),0); return <><p className="text-xs tracking-[0.2em] text-muted-foreground">DASHBOARD</p><h1 className="mt-2 font-display text-4xl">ภาพรวมธุรกิจ</h1><div className="mt-8 grid gap-4 sm:grid-cols-3">{[['สินค้าทั้งหมด',products.length],['คำสั่งซื้อใหม่',orders.filter(o=>o.status==='new').length],['ยอดคำสั่งซื้อ',`฿${revenue.toLocaleString()}`]].map(([l,v])=><div key={l} className="rounded-xl border border-border bg-background p-6"><p className="text-sm text-muted-foreground">{l}</p><p className="mt-4 font-display text-4xl">{v}</p></div>)}</div></>; }
+
+function ContentManager({items,onChange,onMessage}:{items:SiteContent[];onChange:(v:SiteContent[])=>void;onMessage:(v:string)=>void}) { async function save(item:SiteContent){try{await api.update('site_content',item.id,{value:item.value});onMessage('บันทึกเนื้อหาแล้ว');}catch(e){onMessage(e instanceof Error?e.message:'บันทึกไม่สำเร็จ')}} async function image(item:SiteContent,file?:File){if(!file)return;try{const imageUrl=await uploadImage(file);const next={...item,value:imageUrl};onChange(items.map(x=>x.id===item.id?next:x));await api.update('site_content',item.id,{value:imageUrl});onMessage('อัปโหลดรูปภาพแล้ว');}catch(e){onMessage(e instanceof Error?e.message:'อัปโหลดไม่สำเร็จ')}} return <><p className="text-xs tracking-[0.2em] text-muted-foreground">CONTENT</p><h1 className="mt-2 font-display text-4xl">เนื้อหาเว็บไซต์</h1><div className="mt-8 space-y-5">{items.map(item=><div key={item.id} className="rounded-xl border border-border bg-background p-5"><label className="text-sm font-medium">{item.label}<span className="ml-2 text-xs font-normal text-muted-foreground">{item.section}</span></label>{item.content_type==='image'?<div className="mt-4 flex items-center gap-4">{item.value&&<img src={item.value} alt="" className="h-20 w-20 rounded-lg object-cover"/>}<label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-4 py-2 text-xs"><Upload className="h-4 w-4"/>เปลี่ยนรูป<input type="file" accept="image/*" className="hidden" onChange={e=>void image(item,e.target.files?.[0])}/></label></div>:item.content_type==='textarea'?<textarea value={item.value} onChange={e=>onChange(items.map(x=>x.id===item.id?{...x,value:e.target.value}:x))} rows={3} className="mt-3 w-full rounded-lg border border-border bg-background px-4 py-3"/>:<input value={item.value} onChange={e=>onChange(items.map(x=>x.id===item.id?{...x,value:e.target.value}:x))} className="mt-3 w-full rounded-lg border border-border bg-background px-4 py-3"/>}<button onClick={()=>void save(item)} className="mt-3 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-xs text-background"><Save className="h-3.5 w-3.5"/>บันทึก</button></div>)}</div></>; }
+
+function ProductManager({items,onChange,onMessage}:{items:Product[];onChange:(v:Product[])=>void;onMessage:(v:string)=>void}) { const empty={id:'new',name:'สินค้าใหม่',slug:`product-${Date.now()}`,size:'',description:'',price:0,stock:0,image_url:null,is_active:true,sort_order:items.length+1}; async function save(item:Product){try{const data={name:item.name,slug:item.slug,size:item.size,description:item.description,price:Number(item.price),stock:Number(item.stock),image_url:item.image_url,is_active:item.is_active,sort_order:item.sort_order};if(item.id==='new'){const [created]=await api.insert<Product>('products',data);onChange(items.map(x=>x.id==='new'?created:x));}else await api.update('products',item.id,data);onMessage('บันทึกสินค้าแล้ว');}catch(e){onMessage(e instanceof Error?e.message:'บันทึกไม่สำเร็จ')}} async function remove(item:Product){if(item.id==='new'){onChange(items.filter(x=>x.id!=='new'));return;}if(!confirm(`ลบ ${item.name}?`))return;await api.remove('products',item.id);onChange(items.filter(x=>x.id!==item.id));} async function image(item:Product,file?:File){if(!file)return;try{const image_url=await uploadImage(file);onChange(items.map(x=>x.id===item.id?{...x,image_url}:x));}catch(e){onMessage(e instanceof Error?e.message:'อัปโหลดไม่สำเร็จ')}} function edit(id:string,patch:Partial<Product>){onChange(items.map(x=>x.id===id?{...x,...patch}:x))} return <><div className="flex items-end justify-between"><div><p className="text-xs tracking-[0.2em] text-muted-foreground">CATALOG</p><h1 className="mt-2 font-display text-4xl">สินค้า</h1></div><button disabled={items.some(x=>x.id==='new')} onClick={()=>onChange([...items,empty])} className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-xs text-background disabled:opacity-40"><Plus className="h-4 w-4"/>เพิ่มสินค้า</button></div><div className="mt-8 space-y-5">{items.map(item=><div key={item.id} className="grid gap-5 rounded-xl border border-border bg-background p-5 md:grid-cols-[120px_1fr_auto]"><div>{item.image_url?<img src={item.image_url} alt="" className="h-28 w-full rounded-lg object-cover"/>:<div className="flex h-28 items-center justify-center rounded-lg bg-muted"><Package className="h-7 w-7 text-muted-foreground"/></div>}<label className="mt-2 flex cursor-pointer items-center justify-center gap-1 text-xs text-primary"><Upload className="h-3 w-3"/>เปลี่ยนรูป<input type="file" accept="image/*" className="hidden" onChange={e=>void image(item,e.target.files?.[0])}/></label></div><div className="grid gap-3 sm:grid-cols-2"><input value={item.name} onChange={e=>edit(item.id,{name:e.target.value})} placeholder="ชื่อสินค้า" className="rounded-lg border border-border px-3 py-2"/><input value={item.size} onChange={e=>edit(item.id,{size:e.target.value})} placeholder="ขนาด" className="rounded-lg border border-border px-3 py-2"/><textarea value={item.description} onChange={e=>edit(item.id,{description:e.target.value})} placeholder="รายละเอียด" className="rounded-lg border border-border px-3 py-2 sm:col-span-2"/><input type="number" value={item.price} onChange={e=>edit(item.id,{price:Number(e.target.value)})} placeholder="ราคา" className="rounded-lg border border-border px-3 py-2"/><input type="number" value={item.stock} onChange={e=>edit(item.id,{stock:Number(e.target.value)})} placeholder="สต็อก" className="rounded-lg border border-border px-3 py-2"/><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={item.is_active} onChange={e=>edit(item.id,{is_active:e.target.checked})}/>แสดงบนเว็บไซต์</label></div><div className="flex gap-2 md:flex-col"><button onClick={()=>void save(item)} className="rounded-full bg-foreground p-3 text-background"><Save className="h-4 w-4"/></button><button onClick={()=>void remove(item)} className="rounded-full border border-border p-3 text-red-600"><Trash2 className="h-4 w-4"/></button></div></div>)}</div></>; }
+
+const statuses=[['new','ใหม่'],['confirmed','ยืนยันแล้ว'],['packing','กำลังแพ็ก'],['shipping','กำลังจัดส่ง'],['completed','สำเร็จ'],['cancelled','ยกเลิก']];
+function OrderManager({ items, onChange, onMessage }: { items: Order[]; onChange: (v: Order[]) => void; onMessage: (v: string) => void }) {
+  async function updateOrder(order: Order, patch: Partial<Order>) {
+    try {
+      await api.update('orders', order.id, { ...patch, updated_at: new Date().toISOString() });
+      onChange(items.map((item) => item.id === order.id ? { ...item, ...patch } : item));
+      onMessage('แก้ไขคำสั่งซื้อแล้ว');
+    } catch (error) { onMessage(error instanceof Error ? error.message : 'แก้ไขไม่สำเร็จ'); }
+  }
+  async function edit(order: Order) {
+    const customer_name = prompt('ชื่อลูกค้า', order.customer_name); if (customer_name === null) return;
+    const customer_phone = prompt('เบอร์โทรศัพท์', order.customer_phone); if (customer_phone === null) return;
+    const shipping_address = prompt('ที่อยู่จัดส่ง', order.shipping_address); if (shipping_address === null) return;
+    await updateOrder(order, { customer_name, customer_phone, shipping_address });
+  }
+  async function remove(order: Order) {
+    if (!confirm(`ลบคำสั่งซื้อ ${order.order_number}?`)) return;
+    await api.remove('orders', order.id); onChange(items.filter((item) => item.id !== order.id));
+  }
+  return <><p className="text-xs tracking-[0.2em] text-muted-foreground">ORDERS</p><h1 className="mt-2 font-display text-4xl">คำสั่งซื้อ</h1><div className="mt-8 overflow-x-auto rounded-xl border border-border bg-background"><table className="w-full min-w-[800px] text-left text-sm"><thead className="border-b border-border bg-muted/60 text-xs text-muted-foreground"><tr>{['เลขที่','ลูกค้า','ติดต่อ','ยอดรวม','วันที่','สถานะ',''].map((label)=><th key={label} className="px-5 py-4 font-medium">{label}</th>)}</tr></thead><tbody>{items.map((order)=><tr key={order.id} className="border-b border-border last:border-0"><td className="px-5 py-4 font-medium">{order.order_number}</td><td className="px-5 py-4"><p>{order.customer_name}</p><p className="max-w-[200px] truncate text-xs text-muted-foreground">{order.shipping_address}</p></td><td className="px-5 py-4">{order.customer_phone}</td><td className="px-5 py-4">฿{Number(order.total).toLocaleString()}</td><td className="px-5 py-4 text-xs">{new Date(order.created_at).toLocaleDateString('th-TH')}</td><td className="px-5 py-4"><select value={order.status} onChange={(event)=>void updateOrder(order,{status:event.target.value})} className="rounded-full border border-border px-3 py-2 text-xs">{statuses.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></td><td className="px-5 py-4"><div className="flex gap-3"><button onClick={()=>void edit(order)} className="text-primary" aria-label="แก้ไข"><Pencil className="h-4 w-4"/></button><button onClick={()=>void remove(order)} className="text-red-600" aria-label="ลบ"><Trash2 className="h-4 w-4"/></button></div></td></tr>)}</tbody></table>{items.length===0&&<p className="p-10 text-center text-muted-foreground">ยังไม่มีคำสั่งซื้อ</p>}</div></>;
+}

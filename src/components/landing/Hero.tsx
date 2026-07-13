@@ -1,12 +1,15 @@
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import heroBottle from "@/assets/hero-bottle.jpg";
+import { api, backendReady } from "@/lib/backend";
 
 export function Hero() {
+  const [cms, setCms] = useState<Record<string, string>>({});
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  useEffect(() => { if (backendReady) api.content().then((items) => setCms(Object.fromEntries(items.filter((item) => item.section === "hero").map((item) => [item.content_key, item.value])))).catch(() => undefined); }, []);
 
   return (
     <section
@@ -27,7 +30,7 @@ export function Hero() {
           className="mb-8 flex items-center gap-3 text-[10px] tracking-[0.32em] uppercase text-muted-foreground"
         >
           <span className="h-px w-8 bg-muted-foreground/60" />
-          100% Natural Mineral Water
+          {cms.eyebrow || "100% Natural Mineral Water"}
           <span className="h-px w-8 bg-muted-foreground/60" />
         </motion.div>
 
@@ -38,8 +41,8 @@ export function Hero() {
           transition={{ duration: 1.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="font-display text-center text-[clamp(4rem,14vw,12rem)] leading-[0.9] tracking-tight text-foreground text-balance"
         >
-          น้ำดื่ม
-          <span className="block italic text-primary/90">บริสุทธิ์</span>
+          {(cms.title || "น้ำดื่มบริสุทธิ์").replace("บริสุทธิ์", "")}
+          <span className="block italic text-primary/90">{(cms.title || "น้ำดื่มบริสุทธิ์").includes("บริสุทธิ์") ? "บริสุทธิ์" : ""}</span>
         </motion.h1>
 
         <motion.p
@@ -48,8 +51,7 @@ export function Hero() {
           transition={{ duration: 1, delay: 0.4 }}
           className="mt-8 max-w-md text-center text-lg font-light text-muted-foreground text-balance"
         >
-          สะอาด ใส บริสุทธิ์ — จากแหล่งน้ำแร่ธรรมชาติ กลั่นกรองด้วยชั้นหินลึก
-          เพื่อทุกจิบที่คุณดื่ม
+          {cms.description || "สะอาด ใส บริสุทธิ์ — จากแหล่งน้ำแร่ธรรมชาติ กลั่นกรองด้วยชั้นหินลึก เพื่อทุกจิบที่คุณดื่ม"}
         </motion.p>
 
         <motion.div
@@ -82,7 +84,7 @@ export function Hero() {
           className="relative mt-10 aspect-[9/16] w-[220px] md:w-[300px]"
         >
           <img
-            src={heroBottle}
+            src={cms.image || heroBottle}
             alt="ขวดน้ำดื่ม AQUA"
             width={1600}
             height={1808}
